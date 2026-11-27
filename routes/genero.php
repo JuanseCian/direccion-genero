@@ -12,5 +12,8 @@ Route::group(['prefix' => 'genero', 'as' => 'genero.'], function () {
     Route::get('/{id}/editar', [DireccionGeneroController::class, 'edit'])->name('edit');
     Route::put('/{id}/actualizar', [DireccionGeneroController::class, 'update'])->name('update');
     
+    Route::post('/{id}/cerrar', [DireccionGeneroController::class, 'cerrar'])->name('cerrar');
+    Route::post('/{id}/reabrir', [DireccionGeneroController::class, 'reabrir'])->name('reabrir');
+
     Route::delete('/{id}/eliminar', [DireccionGeneroController::class, 'destroy'])->name('destroy');
 });

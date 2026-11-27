@@ -23,6 +23,12 @@
                         placeholder="Nombre, apellido o DNI (con o sin coma)..."
                         value="{{ request('buscar') }}">
 
+                    <select name="estado" class="form-select form-select-sm ms-2" style="width:auto;" onchange="this.form.submit()">
+                        <option value="" {{ empty($estado) ? 'selected' : '' }}>Todos</option>
+                        <option value="abierto" {{ ($estado ?? '') === 'abierto' ? 'selected' : '' }}>Abiertos</option>
+                        <option value="cerrado" {{ ($estado ?? '') === 'cerrado' ? 'selected' : '' }}>Cerrados</option>
+                    </select>
+
                     <button class="btn btn-light btn-sm ms-2">
                         <i class="bi bi-search"></i>
                     </button>
@@ -50,13 +56,14 @@
                             <th>Situación</th>
                             <th>Estudios</th>
                             <th>Gravedad</th>
+                            <th>Estado</th>
                             <th width="150" class="text-center">Acciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse($legajos as $legajo)
-                        <tr>
+                        <tr class="{{ $legajo->estaCerrado() ? 'legajo-cerrado' : '' }}">
                             <td class="ps-3">
                                 <div class="fw-bold" style="color: #5651A0;">
                                     {{ $legajo->persona->apellido }}, {{ $legajo->persona->nombre }}
@@ -95,6 +102,16 @@
                             @endif
 
                             </td>
+                            <td>
+                                @if($legajo->estaCerrado())
+                                    <span class="badge bg-secondary" title="{{ $legajo->motivo_cierre }}">
+                                        <i class="bi bi-lock-fill me-1"></i>Cerrado
+                                    </span>
+                                    <div class="text-muted small mt-1">{{ $legajo->fecha_cierre?->format('d/m/Y') }}</div>
+                                @else
+                                    <span class="badge bg-success"><i class="bi bi-unlock-fill me-1"></i>Abierto</span>
+                                @endif
+                            </td>
                              <td class="text-center">
                                 <div class="btn-group shadow-sm">
 
@@ -132,7 +149,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4 text-muted">
+                            <td colspan="8" class="text-center py-4 text-muted">
                                 No hay legajos cargados actualmente.
                             </td>
                         </tr>
@@ -166,6 +183,10 @@
     .table tbody td {
         border-bottom: 1px solid #f2f2f2;
         padding: 12px 10px;
+    }
+    .table tbody tr.legajo-cerrado td {
+        background-color: #f6f6f6;
+        color: #6c757d;
     }
     .table-hover tbody tr:hover {
         background-color: #f8f9ff !important;

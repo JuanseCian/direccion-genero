@@ -16,11 +16,27 @@
             <h2 class="fw-bold mb-0" style="color: #5651A0;">
                 <i class="bi bi-pencil-square"></i> Editar Legajo: {{ $legajo->persona->apellido }}, {{ $legajo->persona->nombre }}
             </h2>
-            <p class="text-muted">DNI {{ $legajo->persona->dni }} - Módulo de Género</p>
+            <p class="text-muted mb-0">
+                DNI {{ $legajo->persona->dni }} - Módulo de Género
+                @if($legajo->estaCerrado())
+                    <span class="badge bg-secondary ms-2"><i class="bi bi-lock-fill me-1"></i>Cerrado</span>
+                @else
+                    <span class="badge bg-success ms-2"><i class="bi bi-unlock-fill me-1"></i>Abierto</span>
+                @endif
+            </p>
         </div>
 
-        <div>
+        <div class="d-flex gap-2">
             {{-- Los botones de intervención se movieron a la Sección 7 --}}
+            @if($legajo->estaCerrado())
+                <button type="button" class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#modalReabrirLegajo">
+                    <i class="bi bi-unlock"></i> Reabrir Legajo
+                </button>
+            @else
+                <button type="button" class="btn btn-outline-dark shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCerrarLegajo">
+                    <i class="bi bi-lock"></i> Cerrar Legajo
+                </button>
+            @endif
             <a href="{{ route('genero.index') }}" class="btn btn-outline-secondary shadow-sm">
                 <i class="bi bi-arrow-left"></i> Volver al Listado
             </a>
@@ -37,6 +53,32 @@
                     Esta persona cuenta con un registro activo en <strong>Área IVE</strong>.
                 </div>
             </div>
+        </div>
+    @endif
+
+    {{-- ESTADO DEL LEGAJO --}}
+    @if($legajo->estaCerrado())
+        <div class="alert alert-secondary border-0 shadow-sm mb-4" style="border-left:4px solid #6c757d !important;">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-lock-fill me-3 fs-3 text-secondary"></i>
+                <div>
+                    <strong>Legajo cerrado</strong>
+                    el {{ $legajo->fecha_cierre?->format('d/m/Y H:i') ?? '—' }}
+                    @if($legajo->cerradoPor) por <strong>{{ $legajo->cerradoPor->apellido }}, {{ $legajo->cerradoPor->nombre }}</strong>@endif
+                    <div class="small mt-1"><strong>Motivo:</strong> {{ $legajo->motivo_cierre }}</div>
+                    <div class="small text-muted mt-1">Puede reabrirse en cualquier momento desde el botón "Reabrir Legajo".</div>
+                </div>
+            </div>
+        </div>
+    @elseif($legajo->fecha_reapertura)
+        <div class="alert alert-success border-0 shadow-sm mb-4 small">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            <strong>Legajo reabierto</strong> el {{ $legajo->fecha_reapertura->format('d/m/Y H:i') }}
+            @if($legajo->reabiertoPor) por <strong>{{ $legajo->reabiertoPor->apellido }}, {{ $legajo->reabiertoPor->nombre }}</strong>@endif
+            — <strong>Motivo:</strong> {{ $legajo->motivo_reapertura }}
+            @if($legajo->fecha_cierre)
+                <span class="text-muted">(cierre anterior: {{ $legajo->fecha_cierre->format('d/m/Y') }} — {{ $legajo->motivo_cierre }})</span>
+            @endif
         </div>
     @endif
 
@@ -528,6 +570,68 @@
 
     </form>
 </div>
+
+{{-- MODAL CERRAR / REABRIR LEGAJO (fuera del formulario principal) --}}
+@if($legajo->estaCerrado())
+<div class="modal fade" id="modalReabrirLegajo" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('genero.reabrir', $legajo->id) }}" method="POST" class="modal-content border-0 shadow">
+            @csrf
+            <div class="modal-header text-white bg-success">
+                <h5 class="modal-title"><i class="bi bi-unlock me-2"></i> Reabrir Legajo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">El legajo de <strong>{{ $legajo->persona->apellido }}, {{ $legajo->persona->nombre }}</strong> volverá a estar abierto.</p>
+                <label class="form-label fw-bold small">Motivo de la reapertura</label>
+                <textarea name="motivo_reapertura" class="form-control" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_reapertura') }}</textarea>
+                @error('motivo_reapertura')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-success btn-sm px-4">Reabrir</button>
+            </div>
+        </form>
+    </div>
+</div>
+@else
+<div class="modal fade" id="modalCerrarLegajo" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('genero.cerrar', $legajo->id) }}" method="POST" class="modal-content border-0 shadow">
+            @csrf
+            <div class="modal-header text-white bg-dark">
+                <h5 class="modal-title"><i class="bi bi-lock me-2"></i> Cerrar Legajo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">
+                    Se cerrará el legajo de <strong>{{ $legajo->persona->apellido }}, {{ $legajo->persona->nombre }}</strong>.
+                    Podrá reabrirse más adelante si es necesario.
+                </p>
+                <div class="alert alert-warning small py-2">
+                    Los cambios no guardados en el formulario se perderán. Guarde el legajo antes de cerrarlo.
+                </div>
+                <label class="form-label fw-bold small">Motivo del cierre</label>
+                <textarea name="motivo_cierre" class="form-control" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_cierre') }}</textarea>
+                @error('motivo_cierre')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-dark btn-sm px-4">Cerrar Legajo</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
+@if($errors->has('motivo_cierre') || $errors->has('motivo_reapertura'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('{{ $errors->has('motivo_cierre') ? 'modalCerrarLegajo' : 'modalReabrirLegajo' }}');
+        if (modal) new bootstrap.Modal(modal).show();
+    });
+</script>
+@endif
 
 @include('frontend.areas.partials.modal-eliminar-intervencion')
 @include('frontend.areas.partials.modal-ver-intervencion')

@@ -17,6 +17,9 @@ class DireccionGeneroCaso extends Model
 {
     use SoftDeletes;
 
+    public const ESTADO_ABIERTO = 'abierto';
+    public const ESTADO_CERRADO = 'cerrado';
+
     protected $table = 'direccion_genero_casos';
 
     protected $fillable = [
@@ -51,11 +54,50 @@ class DireccionGeneroCaso extends Model
         'servicios_internet',
         'situacion_habitacional_id',
         'deleted_by',          
-        'motivo_eliminacion'
+        'motivo_eliminacion',
+        'estado',
+        'fecha_cierre',
+        'motivo_cierre',
+        'cerrado_por',
+        'fecha_reapertura',
+        'motivo_reapertura',
+        'reabierto_por',
     ];
+
+    protected $attributes = [
+        'estado' => self::ESTADO_ABIERTO,
+    ];
+
     protected $casts = [
         'debe_asistir_masculinidades' => 'boolean',
+        'fecha_cierre' => 'datetime',
+        'fecha_reapertura' => 'datetime',
     ];
+
+    public function estaCerrado(): bool
+    {
+        return $this->estado === self::ESTADO_CERRADO;
+    }
+
+    public function scopeAbiertos($query)
+    {
+        return $query->where('estado', self::ESTADO_ABIERTO);
+    }
+
+    public function scopeCerrados($query)
+    {
+        return $query->where('estado', self::ESTADO_CERRADO);
+    }
+
+    public function cerradoPor()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'cerrado_por');
+    }
+
+    public function reabiertoPor()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'reabierto_por');
+    }
 
     public function tipoViolencia()
     {

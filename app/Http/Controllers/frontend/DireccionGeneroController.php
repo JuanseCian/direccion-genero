@@ -22,6 +22,7 @@ class DireccionGeneroController extends Controller
     public function listado(Request $request)
     {
         $buscar = $request->buscar;
+        $estado = in_array($request->estado, ['abierto', 'cerrado'], true) ? $request->estado : null;
         $buscarNormalizado = $this->normalizarBusqueda($buscar);
 
         $legajos = DireccionGeneroCaso::with([
@@ -34,11 +35,14 @@ class DireccionGeneroController extends Controller
         ->when($buscarNormalizado !== '', function ($query) use ($buscarNormalizado) {
             return $this->filtrarPorPersona($query, $buscarNormalizado);
         })
+        ->when($estado, fn ($query) => $query->where('estado', $estado))
+        // Abiertos primero, luego por gravedad
+        ->orderByRaw("CASE WHEN estado = 'cerrado' THEN 1 ELSE 0 END")
         ->orderBy('nivel_gravedad', 'desc')
         ->paginate(10)
         ->withQueryString();
 
-        return view('frontend.areas.genero.listado', compact('legajos', 'buscar'));
+        return view('frontend.areas.genero.listado', compact('legajos', 'buscar', 'estado'));
     }
 
     public function create()
@@ -347,6 +351,8 @@ class DireccionGeneroController extends Controller
             'intervenciones.encargado',
             'intervenciones.adjuntos',
             'grupoConviviente',
+            'cerradoPor',
+            'reabiertoPor',
         ])->findOrFail($id);
 
         $denuncias = Denuncia::forDni($legajo->persona->dni)->get();
@@ -506,6 +512,53 @@ class DireccionGeneroController extends Controller
             ->with('success','Legajo actualizado y documento regenerado.');
     }
 
+
+    public function cerrar(Request $request, $id)
+    {
+        $request->validate([
+            'motivo_cierre' => 'required|string|min:10',
+        ]);
+
+        $legajo = DireccionGeneroCaso::findOrFail($id);
+
+        if ($legajo->estaCerrado()) {
+            return back()->with('error', 'El legajo ya se encuentra cerrado.');
+        }
+
+        $legajo->update([
+            'estado' => DireccionGeneroCaso::ESTADO_CERRADO,
+            'fecha_cierre' => now(),
+            'motivo_cierre' => $request->motivo_cierre,
+            'cerrado_por' => auth()->id(),
+        ]);
+
+        return redirect()->route('genero.edit', $legajo->id)
+            ->with('success', 'El legajo fue cerrado correctamente.');
+    }
+
+    public function reabrir(Request $request, $id)
+    {
+        $request->validate([
+            'motivo_reapertura' => 'required|string|min:10',
+        ]);
+
+        $legajo = DireccionGeneroCaso::findOrFail($id);
+
+        if (!$legajo->estaCerrado()) {
+            return back()->with('error', 'El legajo ya se encuentra abierto.');
+        }
+
+        // Se conservan los datos del último cierre como referencia histórica
+        $legajo->update([
+            'estado' => DireccionGeneroCaso::ESTADO_ABIERTO,
+            'fecha_reapertura' => now(),
+            'motivo_reapertura' => $request->motivo_reapertura,
+            'reabierto_por' => auth()->id(),
+        ]);
+
+        return redirect()->route('genero.edit', $legajo->id)
+            ->with('success', 'El legajo fue reabierto correctamente.');
+    }
 
     public function destroy(Request $request, $id)
     {
