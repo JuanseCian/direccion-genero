@@ -106,6 +106,8 @@ class MasculinidadesCasoController extends Controller
             'grupo' => 'nullable|array',
             'nivel_estudio_id' => 'nullable|exists:niveles_estudio,id',
             'estado_civil_id' => 'nullable|exists:estados_civiles,id',
+        ], [], [
+            'persona_id' => 'agresor',
         ]);
 
         // 1. PROCESAR CHECKBOXES Y ESTADOS INICIALES

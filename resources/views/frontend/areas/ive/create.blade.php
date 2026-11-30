@@ -22,23 +22,10 @@
         </a>
     </div>
 
-    @if ($errors->any())
-        <div class="alert alert-danger border-0 shadow-sm mb-4 animate__animated animate__shakeX">
-            <div class="d-flex">
-                <i class="bi bi-exclamation-octagon-fill me-3 fs-4"></i>
-                <div>
-                    <h6 class="fw-bold mb-1">Por favor, corrige los siguientes errores:</h6>
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        </div>
-    @endif
-    <form action="{{ route('frontend.areas.ive.store') }}" method="POST">
+    <form action="{{ route('frontend.areas.ive.store') }}" method="POST" data-validar>
         @csrf
+
+        @include('frontend.areas.partials.form-validacion')
 
         {{-- 1. IDENTIFICACIÓN Y ALERTA --}}
         <div class="card shadow-sm border-0 mb-4">
@@ -59,27 +46,30 @@
 
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label class="form-label fw-bold text-secondary">Seleccionar Persona (Solo Femenino)</label>
-                        <select name="persona_id" id="persona_id_ive" class="form-select" required>
-                            <option value="" selected disabled>Buscar por DNI o Nombre...</option>
+                        <label class="form-label fw-bold text-secondary">Seleccionar Persona (Solo Femenino) <span class="obligatorio">*</span></label>
+                        <select name="persona_id" id="persona_id_ive" class="form-select @error('persona_id') is-invalid @enderror" required>
+                            <option value="">Buscar por DNI o Nombre...</option>
                             @foreach($personas as $persona)
                                 <option value="{{ $persona->id }}" 
-                                        data-vinculada="{{ in_array($persona->id, $idsEnGenero) ? 'true' : 'false' }}">
+                                        data-vinculada="{{ in_array($persona->id, $idsEnGenero) ? 'true' : 'false' }}"
+                                        @selected(old('persona_id') == $persona->id)>
                                     {{ $persona->apellido }}, {{ $persona->nombre }} (DNI {{ $persona->dni }})
                                     {{ in_array($persona->id, $idsEnGenero) ? ' ⚠️' : '' }}
                                 </option>
                             @endforeach
                         </select>
-                        <small class="text-muted italic">Solo se listan personas de sexo femenino según protocolo.</small>
+                        <small class="text-muted fst-italic d-block">Solo se listan personas de sexo femenino según protocolo.</small>
+                        @error('persona_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold text-secondary">Profesional Encargado</label>
-                        <select name="encargado_id" class="form-select border-primary-subtle shadow-sm">
+                        <label class="form-label fw-bold text-secondary">Profesional Encargado <span class="obligatorio">*</span></label>
+                        <select name="encargado_id" class="form-select border-primary-subtle shadow-sm @error('encargado_id') is-invalid @enderror" required>
                             <option value="">Seleccione encargado...</option>
                             @foreach($encargados as $encargado)
-                                <option value="{{ $encargado->id }}">{{ $encargado->apellido }} {{ $encargado->nombre }}</option>
+                                <option value="{{ $encargado->id }}" @selected(old('encargado_id') == $encargado->id)>{{ $encargado->apellido }} {{ $encargado->nombre }}</option>
                             @endforeach
                         </select>
+                        @error('encargado_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>
             </div>
@@ -88,79 +78,87 @@
         {{-- 2. DATOS MÉDICOS Y SOCIALES --}}
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-0 text-primary"><i class="bi bi-擧-activity me-2"></i>2. Datos Médicos y Antecedentes</h5>
+                <h5 class="mb-0 text-primary"><i class="bi bi-activity me-2"></i>2. Datos Médicos y Antecedentes</h5>
             </div>
             <div class="card-body bg-light-subtle">
                 <div class="row g-3">
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Fecha Última Menstruación (FUM)</label>
-                        <input type="date" name="fum" class="form-control border-0 shadow-sm">
+                        <input type="date" name="fum" value="{{ old('fum') }}" class="form-control border-0 shadow-sm @error('fum') is-invalid @enderror">
+                        @error('fum') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Semanas (ECO)</label>
-                        <input type="number" name="eco_semanas" class="form-control border-0 shadow-sm" placeholder="Cantidad de semanas">
+                        <input type="number" name="eco_semanas" value="{{ old('eco_semanas') }}" min="0" class="form-control border-0 shadow-sm @error('eco_semanas') is-invalid @enderror" placeholder="Cantidad de semanas">
+                        @error('eco_semanas') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Semanas de Gestación</label>
                         <input type="number"
                             name="semanas_gestacion"
-                            class="form-control border-0 shadow-sm"
+                            value="{{ old('semanas_gestacion') }}"
+                            min="0"
+                            class="form-control border-0 shadow-sm @error('semanas_gestacion') is-invalid @enderror"
                             placeholder="Semanas">
+                        @error('semanas_gestacion') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Cantidad de Hijos</label>
-                        <input type="number" name="cantidad_hijos" value="0" class="form-control border-0 shadow-sm">
+                        <input type="number" name="cantidad_hijos" value="{{ old('cantidad_hijos', 0) }}" min="0" class="form-control border-0 shadow-sm @error('cantidad_hijos') is-invalid @enderror">
+                        @error('cantidad_hijos') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Estado Civil</label>
-                        <select name="estado_civil_id" class="form-select border-0 shadow-sm">
+                        <select name="estado_civil_id" class="form-select border-0 shadow-sm @error('estado_civil_id') is-invalid @enderror">
                             <option value="">Seleccione...</option>
                             @foreach($estadosCiviles as $estado)
-                                <option value="{{ $estado->id }}">
+                                <option value="{{ $estado->id }}" @selected(old('estado_civil_id') == $estado->id)>
                                     {{ $estado->nombre }}
                                 </option>
                             @endforeach
                         </select>
+                        @error('estado_civil_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-bold">Método de Interrupción</label>
-                        <select name="metodo_interrupcion_id" class="form-select border-0 shadow-sm">
+                        <select name="metodo_interrupcion_id" class="form-select border-0 shadow-sm @error('metodo_interrupcion_id') is-invalid @enderror">
                             <option value="">Seleccione...</option>
                             @foreach($metodos as $metodo)
-                                <option value="{{ $metodo->id }}">
+                                <option value="{{ $metodo->id }}" @selected(old('metodo_interrupcion_id') == $metodo->id)>
                                     {{ $metodo->nombre }}
                                 </option>
                             @endforeach
                         </select>
+                        @error('metodo_interrupcion_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-3 mt-auto">
                         <div class="form-check form-switch p-2 bg-white rounded shadow-sm border text-center">
-                            <input class="form-check-input ms-0 me-2" type="checkbox" name="obra_social" value="1" id="os">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" name="obra_social" value="1" @checked(old('obra_social')) id="os">
                             <label class="form-check-label fw-bold" for="os">¿Posee Obra Social?</label>
                         </div>
                     </div>
 
                     <div class="col-md-4 mt-3">
                         <div class="form-check form-switch p-3 bg-white rounded shadow-sm border h-100">
-                            <input class="form-check-input mx-1" type="checkbox" name="interrupcion_previa" value="1" id="ip">
+                            <input class="form-check-input mx-1" type="checkbox" name="interrupcion_previa" value="1" @checked(old('interrupcion_previa')) id="ip">
                             <label class="form-check-label fw-bold" for="ip">Interrupción Previa</label>
                         </div>
                     </div>
 
                     <div class="col-md-4 mt-3">
                         <div class="form-check form-switch p-3 bg-white rounded shadow-sm border h-100">
-                            <input class="form-check-input mx-1 text-danger" type="checkbox" name="violencia_previa" value="1" id="violencia_previa">
+                            <input class="form-check-input mx-1 text-danger" type="checkbox" name="violencia_previa" value="1" @checked(old('violencia_previa')) id="violencia_previa">
                             <label class="form-check-label fw-bold text-danger" for="violencia_previa">¿Vivió violencia previa?</label>
                         </div>
                     </div>
 
                     {{-- Tipos de Violencia (Condicional) --}}
-                    <div class="col-md-12 mt-3" id="violencia-container" style="display: none;">
+                    <div class="col-md-12 mt-3" id="violencia-container" style="{{ old('violencia_previa') ? '' : 'display: none;' }}">
                         <div class="p-3 border rounded bg-white shadow-sm">
                             <label class="form-label fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle"></i> Tipos de Violencia Detectada</label>
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach($tiposViolencia as $tipo)
-                                    <input type="checkbox" class="btn-check" name="tipos_violencia[]" value="{{ $tipo->id }}" id="violencia_{{ $tipo->id }}" autocomplete="off">
+                                    <input type="checkbox" class="btn-check" name="tipos_violencia[]" value="{{ $tipo->id }}" @checked(in_array($tipo->id, old('tipos_violencia', []))) id="violencia_{{ $tipo->id }}" autocomplete="off">
                                     <label class="violencia-chip" for="violencia_{{ $tipo->id }}">{{ $tipo->nombre }}</label>
                                 @endforeach
                             </div>
@@ -180,18 +178,24 @@
             </div>
             <div class="card-body">
                 <div id="medicaciones-container">
-                    {{-- Primera fila por defecto --}}
-                    <div class="row g-2 mb-2 medicacion-item bg-light p-2 rounded">
-                        <div class="col-md-6">
-                            <input type="text" name="medicaciones[0][nombre]" class="form-control border-0 shadow-sm" placeholder="Nombre de la medicación">
+                    @php
+                        $medicacionesPrevias = array_values(old('medicaciones', [['nombre' => '', 'numero_lote' => '']]));
+                    @endphp
+                    @foreach($medicacionesPrevias as $i => $med)
+                        <div class="row g-2 mb-2 medicacion-item bg-light p-2 rounded">
+                            <div class="col-md-6">
+                                <input type="text" name="medicaciones[{{ $i }}][nombre]" value="{{ $med['nombre'] ?? '' }}" class="form-control border-0 shadow-sm @error('medicaciones.'.$i.'.nombre') is-invalid @enderror" placeholder="Nombre de la medicación">
+                                @error('medicaciones.'.$i.'.nombre') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="medicaciones[{{ $i }}][numero_lote]" value="{{ $med['numero_lote'] ?? '' }}" class="form-control border-0 shadow-sm @error('medicaciones.'.$i.'.numero_lote') is-invalid @enderror" placeholder="Número de lote">
+                                @error('medicaciones.'.$i.'.numero_lote') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <button type="button" class="btn btn-outline-danger w-100 remove-medicacion"><i class="bi bi-trash"></i></button>
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <input type="text" name="medicaciones[0][numero_lote]" class="form-control border-0 shadow-sm" placeholder="Número de lote">
-                        </div>
-                        <div class="col-md-2 text-end">
-                            <button type="button" class="btn btn-outline-danger w-100 remove-medicacion"><i class="bi bi-trash"></i></button>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -206,7 +210,7 @@
                     <label class="form-label fw-bold text-secondary mb-3">¿Con qué redes cuenta la persona?</label>
                     <div class="d-flex flex-wrap gap-2">
                         @foreach($redes as $red)
-                            <input type="checkbox" class="btn-check" name="redes_contencion[]" value="{{ $red->id }}" id="red_{{ $red->id }}" autocomplete="off">
+                            <input type="checkbox" class="btn-check" name="redes_contencion[]" value="{{ $red->id }}" @checked(in_array($red->id, old('redes_contencion', []))) id="red_{{ $red->id }}" autocomplete="off">
                             <label class="red-chip" for="red_{{ $red->id }}">{{ $red->nombre }}</label>
                         @endforeach
                     </div>
@@ -260,16 +264,14 @@ document.addEventListener('DOMContentLoaded', function() {
         theme: 'bootstrap-5',
         width: '100%',
         placeholder: 'Escriba DNI, Nombre o Apellido...'
-    }).on('change', function() {
-        const selectedOption = $(this).find(':selected')[0];
-        const alertaGenero = document.getElementById('alerta-vinculacion-genero');
-        
-        if (selectedOption.dataset.vinculada === 'true') {
-            alertaGenero.classList.remove('d-none');
-        } else {
-            alertaGenero.classList.add('d-none');
-        }
-    });
+    }).on('change', actualizarAlertaGenero);
+
+    function actualizarAlertaGenero() {
+        const selectedOption = $('#persona_id_ive').find(':selected')[0];
+        const vinculada = selectedOption && selectedOption.value && selectedOption.dataset.vinculada === 'true';
+        document.getElementById('alerta-vinculacion-genero').classList.toggle('d-none', !vinculada);
+    }
+    actualizarAlertaGenero();
 
     // Lógica mostrar/ocultar violencia
     const checkboxViolencia = document.querySelector('input[name="violencia_previa"]');
@@ -284,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Lógica dinámica de Medicaciones
-    let medIndex = 1;
+    let medIndex = {{ count($medicacionesPrevias) }};
     document.getElementById('add-medicacion').addEventListener('click', function () {
         const container = document.getElementById('medicaciones-container');
         const html = `

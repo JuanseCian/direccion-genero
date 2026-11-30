@@ -103,8 +103,14 @@ class DireccionGeneroController extends Controller
     {
         $request->validate([
             'persona_id' => 'required|exists:personas,id|unique:direccion_genero_casos,persona_id',
+            'encargado_id' => 'required|exists:encargados,id',
             'agresor_id' => 'nullable|exists:personas,id',
             'situacion_habitacional_id' => 'nullable|exists:situaciones_habitacionales,id',
+            'fecha_ultima_denuncia' => 'nullable|date',
+            'grupo' => 'nullable|array',
+            'grupo.*.nombre' => 'required|string|max:255',
+            'grupo.*.apellido' => 'required|string|max:255',
+            'grupo.*.vinculo' => 'required|string',
         ]);
 
         $denuncioAntes = $request->has('denuncio_antes') ? 1 : 0;
@@ -508,7 +514,7 @@ class DireccionGeneroController extends Controller
 
         }
 
-        return redirect()->route('genero.edit', $legajo->id)
+        return redirect()->route('genero.listado')
             ->with('success','Legajo actualizado y documento regenerado.');
     }
 
