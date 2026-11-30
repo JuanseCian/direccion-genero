@@ -123,7 +123,7 @@ class IveCasoController extends Controller
             'metodo_interrupcion_id' => 'nullable|exists:metodos_interrupcion,id',
         ]);
 
-        DB::transaction(function() use ($request) {
+        $caso = DB::transaction(function() use ($request) {
 
             $data = $request->all();
 
@@ -178,10 +178,12 @@ class IveCasoController extends Controller
                 'subido_por' => auth()->id(),
                 'confidencial' => 0
             ]);
+
+            return $caso;
         });
 
         return redirect()
-            ->route('frontend.areas.ive.listado')
+            ->route('frontend.areas.ive.edit', $caso->id)
             ->with('success', 'Legajo IVE creado correctamente');
     }
 
@@ -363,7 +365,7 @@ class IveCasoController extends Controller
         });
 
         return redirect()
-            ->route('frontend.areas.ive.listado')
+            ->route('frontend.areas.ive.edit', $caso->id)
             ->with('success', 'Caso actualizado correctamente');
     }
 

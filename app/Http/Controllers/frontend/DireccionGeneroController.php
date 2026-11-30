@@ -218,7 +218,7 @@ class DireccionGeneroController extends Controller
 
         }
 
-        return redirect()->route('genero.listado')
+        return redirect()->route('genero.edit', $legajo->id)
             ->with('success','Legajo creado correctamente y documento generado');
     }
     
@@ -508,7 +508,7 @@ class DireccionGeneroController extends Controller
 
         }
 
-        return redirect()->route('genero.listado')
+        return redirect()->route('genero.edit', $legajo->id)
             ->with('success','Legajo actualizado y documento regenerado.');
     }
 

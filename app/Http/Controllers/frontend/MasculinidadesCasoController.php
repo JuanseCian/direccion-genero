@@ -189,7 +189,7 @@ class MasculinidadesCasoController extends Controller
         }
 
         return redirect()
-            ->route('masculinidades.listado')
+            ->route('masculinidades.edit', $caso->id)
             ->with('success', 'Caso registrado correctamente con estado inicial: Asistencia Regular.');
     }
 
@@ -480,7 +480,7 @@ class MasculinidadesCasoController extends Controller
         }
 
         return redirect()
-            ->route('masculinidades.listado')
+            ->route('masculinidades.edit', $caso->id)
             ->with('success', 'Caso actualizado correctamente.');
     }
     public function descargarWord($id)
