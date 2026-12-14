@@ -56,8 +56,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     modal.addEventListener('show.bs.modal', function (event) {
         const button = event.relatedTarget;
+        if (!button || !button.dataset.action) return; // reapertura automática: se conserva lo cargado
+
         form.action = button.dataset.action;
         motivo.value = '';
+        motivo.classList.remove('is-invalid');
     });
 });
 </script>

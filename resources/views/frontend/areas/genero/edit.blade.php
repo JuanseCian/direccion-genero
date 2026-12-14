@@ -137,6 +137,7 @@
                             @endforeach
                         </select>
                     </div>
+                    
                 </div>
             </div>
         </div>
@@ -584,8 +585,8 @@
             <div class="modal-body">
                 <p class="small text-muted">El legajo de <strong>{{ $legajo->persona->apellido }}, {{ $legajo->persona->nombre }}</strong> volverá a estar abierto.</p>
                 <label class="form-label fw-bold small">Motivo de la reapertura</label>
-                <textarea name="motivo_reapertura" class="form-control" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_reapertura') }}</textarea>
-                @error('motivo_reapertura')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                <textarea name="motivo_reapertura" class="form-control @error('motivo_reapertura') is-invalid @enderror" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_reapertura') }}</textarea>
+                @error('motivo_reapertura')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
@@ -612,8 +613,8 @@
                     Los cambios no guardados en el formulario se perderán. Guarde el legajo antes de cerrarlo.
                 </div>
                 <label class="form-label fw-bold small">Motivo del cierre</label>
-                <textarea name="motivo_cierre" class="form-control" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_cierre') }}</textarea>
-                @error('motivo_cierre')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                <textarea name="motivo_cierre" class="form-control @error('motivo_cierre') is-invalid @enderror" rows="3" minlength="10" required placeholder="Indique el motivo (mínimo 10 caracteres)...">{{ old('motivo_cierre') }}</textarea>
+                @error('motivo_cierre')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
@@ -624,14 +625,6 @@
 </div>
 @endif
 
-@if($errors->has('motivo_cierre') || $errors->has('motivo_reapertura'))
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const modal = document.getElementById('{{ $errors->has('motivo_cierre') ? 'modalCerrarLegajo' : 'modalReabrirLegajo' }}');
-        if (modal) new bootstrap.Modal(modal).show();
-    });
-</script>
-@endif
 
 @include('frontend.areas.partials.modal-eliminar-intervencion')
 @include('frontend.areas.partials.modal-ver-intervencion')
