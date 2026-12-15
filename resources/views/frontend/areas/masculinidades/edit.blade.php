@@ -59,6 +59,9 @@
                                 @endforeach
                             </select>
                     </div>
+                    <div class="col-md-6">
+                        @include('frontend.areas.partials.domicilio-persona', ['persona' => $caso->persona, 'conBarrio' => true])
+                    </div>
                 </div>
                 @if($caso->persona && $caso->persona->cud)
 

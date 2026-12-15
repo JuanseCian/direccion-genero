@@ -81,6 +81,9 @@
                                     {{ $legajo->localidad->nombre ?? 'S/D' }}, {{ $legajo->provincia->nombre ?? '' }}
                                 </div>
                                 <div class="text-muted small">{{ $legajo->barrio->nombre ?? '' }}</div>
+                                @if($legajo->persona->domicilio)
+                                    <div class="text-muted small"><i class="bi bi-house-door"></i> {{ $legajo->persona->domicilio }}</div>
+                                @endif
                             </td>
                             <td>
                                 <div class="small"><strong>Est. Civil:</strong> {{ $legajo->estadoCivil->nombre ?? '-' }}</div>

@@ -74,7 +74,7 @@ class IveCasoController extends Controller
     {
         $idsConCaso = IveCaso::pluck('persona_id')->toArray();
 
-        $personas = Persona::where('sexo', 'Femenino')
+        $personas = Persona::with('barrio:id,nombre')->where('sexo', 'Femenino')
             ->whereNotIn('id', $idsConCaso)
             ->orderBy('apellido')
             ->get();
@@ -236,7 +236,7 @@ class IveCasoController extends Controller
 
         $denuncias = Denuncia::forDni($caso->persona->dni)->get();
 
-        $personas = Persona::where('sexo', 'Femenino')
+        $personas = Persona::with('barrio:id,nombre')->where('sexo', 'Femenino')
             ->orderBy('apellido')
             ->get();
 

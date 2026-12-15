@@ -137,6 +137,11 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <div class="w-100 m-0"></div>
+                    <div class="col-md-6">
+                        @include('frontend.areas.partials.domicilio-persona', ['persona' => $legajo->persona])
+                    </div>
                     
                 </div>
             </div>

@@ -27,6 +27,8 @@ class DireccionGeneroController extends Controller
 
         $legajos = DireccionGeneroCaso::with([
             'persona',
+            'barrio',
+            'provincia',
             'localidad',
             'estadoCivil',
             'nivelEstudio',
@@ -60,8 +62,8 @@ class DireccionGeneroController extends Controller
                 'localidad_id',
                 'barrio_id',
                 'nivel_estudio_id',
-                'trabaja'
-                
+                'trabaja',
+                'domicilio'
             )
             ->where('victima','1')
             ->whereNotIn('id', $idsConLegajo)
@@ -352,7 +354,7 @@ class DireccionGeneroController extends Controller
     public function edit($id)
     {
         $legajo = DireccionGeneroCaso::with([
-            'persona',
+            'persona.barrio',
             'intervenciones.tipo',
             'intervenciones.encargado',
             'intervenciones.adjuntos',

@@ -56,6 +56,7 @@
                                     data-barrio="{{ $persona->barrio_id }}"
                                     data-nivel="{{ $persona->nivel_estudio_id }}"
                                     data-trabaja="{{ $persona->trabaja }}"
+                                    data-domicilio="{{ $persona->domicilio }}"
                                     data-vinculada="{{ in_array($persona->id, $idsIve) ? 'true' : 'false' }}"
                                     @selected(old('persona_id') == $persona->id)>
                                     {{ $persona->apellido }}, {{ $persona->nombre }} (DNI {{ $persona->dni }})
@@ -106,6 +107,9 @@
                             @endforeach
                         </select>
                         @error('barrio_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-8 ms-auto">
+                        @include('frontend.areas.partials.domicilio-persona', ['select' => '#persona_id'])
                     </div>
                 </div>
             </div>

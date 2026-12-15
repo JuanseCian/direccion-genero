@@ -217,6 +217,8 @@
                                         ? 'true'
                                         : 'false'
                                     }}"
+                                    data-domicilio="{{ $persona->domicilio }}"
+                                    data-barrio="{{ $persona->barrio?->nombre }}"
                                 >
 
                                     {{ $persona->apellido }},
@@ -278,6 +280,12 @@
 
                         </select>
 
+                    </div>
+
+
+                    {{-- DOMICILIO (se actualiza si se cambia la persona) --}}
+                    <div class="col-md-8">
+                        @include('frontend.areas.partials.domicilio-persona', ['select' => '#persona_id_ive', 'conBarrio' => true])
                     </div>
 
                 </div>

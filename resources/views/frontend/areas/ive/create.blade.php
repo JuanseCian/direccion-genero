@@ -52,7 +52,9 @@
                             @foreach($personas as $persona)
                                 <option value="{{ $persona->id }}" 
                                         data-vinculada="{{ in_array($persona->id, $idsEnGenero) ? 'true' : 'false' }}"
-                                        @selected(old('persona_id') == $persona->id)>
+                                        @selected(old('persona_id') == $persona->id)
+                                        data-domicilio="{{ $persona->domicilio }}"
+                                        data-barrio="{{ $persona->barrio?->nombre }}">
                                     {{ $persona->apellido }}, {{ $persona->nombre }} (DNI {{ $persona->dni }})
                                     {{ in_array($persona->id, $idsEnGenero) ? ' ⚠️' : '' }}
                                 </option>
@@ -70,6 +72,9 @@
                             @endforeach
                         </select>
                         @error('encargado_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-8">
+                        @include('frontend.areas.partials.domicilio-persona', ['select' => '#persona_id_ive', 'conBarrio' => true])
                     </div>
                 </div>
             </div>

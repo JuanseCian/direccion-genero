@@ -47,6 +47,7 @@ class MasculinidadesCasoController extends Controller
             ->orderBy('apellido')
             ->whereNotIn('personas.id', $personasConCaso)
             ->select('personas.*')
+            ->with('barrio:id,nombre')
             ->distinct()
             ->orderBy('personas.apellido')
             ->get();
@@ -362,7 +363,7 @@ class MasculinidadesCasoController extends Controller
     public function edit($id)
     {
         $caso = MasculinidadesCaso::with([
-            'persona',
+            'persona.barrio',
             'medidas',
             'tiposViolencia',
             'grupoFamiliar',

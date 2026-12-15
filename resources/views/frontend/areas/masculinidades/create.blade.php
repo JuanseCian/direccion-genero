@@ -38,7 +38,7 @@
                         <select name="persona_id" id="select-agresor" class="form-select @error('persona_id') is-invalid @enderror" required>
                             <option value="">Seleccione al hombre...</option>
                             @foreach($agresores as $agresor)
-                                <option value="{{ $agresor->id }}" @selected(old('persona_id') == $agresor->id)>{{ $agresor->apellido }}, {{ $agresor->nombre }} (DNI: {{ $agresor->dni }})</option>
+                                <option value="{{ $agresor->id }}" @selected(old('persona_id') == $agresor->id) data-domicilio="{{ $agresor->domicilio }}" data-barrio="{{ $agresor->barrio?->nombre }}">{{ $agresor->apellido }}, {{ $agresor->nombre }} (DNI: {{ $agresor->dni }})</option>
                             @endforeach
                         </select>
                         @error('persona_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -55,6 +55,9 @@
                             @endforeach
                         </select>
                         @error('encargado_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6">
+                        @include('frontend.areas.partials.domicilio-persona', ['select' => '#select-agresor', 'conBarrio' => true])
                     </div>
                 </div>
             </div>
