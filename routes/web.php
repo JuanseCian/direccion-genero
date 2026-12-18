@@ -124,8 +124,8 @@ require __DIR__.'/tipointervencion.php';
 require __DIR__.'/papelera.php';
 
 
-//Llama API de entramados
-Route::get('/api/consultar-dni/{dni}', function ($dni) {
+//Llama API de entramados (solo con sesión iniciada: usa la clave de Género)
+Route::middleware(['auth', 'activo', 'throttle:30,1'])->get('/api/consultar-dni/{dni}', function ($dni) {
 
     $response = Http::withHeaders([
         'API-KEY' => env('API_KEY')

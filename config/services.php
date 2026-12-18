@@ -14,6 +14,14 @@ return [
     |
     */
 
+    /*
+    | Clave que deben enviar los sistemas vinculados (Entramados, Prodenya) en el encabezado API-KEY.
+    | Es la misma API_KEY que Género usa para consultar a Entramados.
+    */
+    'api' => [
+        'key' => env('API_KEY'),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
