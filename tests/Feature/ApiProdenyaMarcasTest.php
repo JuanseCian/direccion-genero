@@ -104,4 +104,20 @@ class ApiProdenyaMarcasTest extends TestCase
         $this->assertTrue($porDni['45111222']['ive_menor']);
         $this->assertFalse($porDni['25333444']['ive_menor']);
     }
+
+    public function test_the_autocomplete_stays_open_with_a_low_limit_and_the_key_gets_a_wide_one(): void
+    {
+        $this->exigirSqliteEnMemoria();
+        $this->crearEsquemaMinimo();
+
+        foreach (range(1, 30) as $intento) {
+            $this->getJson('/api/persona/30111222')->assertOk();
+        }
+
+        $this->getJson('/api/persona/30111222')->assertStatus(429);
+
+        foreach (range(1, 40) as $intento) {
+            $this->withHeaders(['API-KEY' => 'clave-de-prueba'])->getJson('/api/persona/30111222')->assertOk();
+        }
+    }
 }

@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AreaMiddleware
 {
-    public function handle($request, Closure $next, $area)
+    /**
+     * Acepta una o varias áreas: `area:direccion_genero,masculinidades` deja pasar a quien
+     * tenga cualquiera de ellas.
+     */
+    public function handle($request, Closure $next, ...$areas)
 {
     if (!Auth::check()) {
         return redirect()->route('login');
@@ -21,12 +25,12 @@ class AreaMiddleware
     }
 
     // Si tiene acceso al área
-    if ($user->areas()->where('nombre', $area)->exists()) {
+    if ($user->areas()->whereIn('nombre', $areas)->exists()) {
         return $next($request);
     }
 
     // Caso especial para IVE: permitir si tiene casos asignados
-    if ($area === 'ive' && $user->iveCasos()->exists()) {
+    if (in_array('ive', $areas, true) && $user->iveCasos()->exists()) {
         return $next($request);
     }
 

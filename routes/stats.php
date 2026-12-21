@@ -8,7 +8,7 @@ Route::prefix('estadisticas')->name('stats.')->group(function () {
     Route::get('/genero', [StatsController::class, 'genero'])->middleware('area:direccion_genero')->name('genero');
     
     
-    Route::get('/masculinidades', [StatsController::class, 'masculinidades'])->middleware('area:direccion_genero')->name('masculinidades');
+    Route::get('/masculinidades', [StatsController::class, 'masculinidades'])->middleware('area:direccion_genero,masculinidades')->name('masculinidades');
     Route::get('/ive', [StatsController::class, 'ive'])->middleware('area:ive')->name('ive');
     Route::get('/denuncias', [StatsController::class, 'denuncias'])->name('denuncias');
 
@@ -29,7 +29,7 @@ Route::prefix('estadisticas')->name('stats.')->group(function () {
         ->name('stats.genero.export');
 
     Route::get('/stats/masculinidades/export', [StatsController::class, 'exportMasculinidades'])
-        ->middleware('area:direccion_genero')
+        ->middleware('area:direccion_genero,masculinidades')
         ->name('stats.masculinidades.export');
 
     Route::get('/stats/ive/export', [StatsController::class, 'exportIve'])

@@ -21,11 +21,11 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 
-// Autocompletado de datos personales (lo usa Entramados al cargar un legajo): sin clave, con límite.
-Route::middleware('throttle:30,1')->get('/persona/{dni}', [PersonaController::class, 'buscarPorDni']);
+// Autocompletado de datos personales (Entramados y Prodenya): abierto con 30 consultas por minuto por IP; con la clave, límite amplio.
+Route::middleware('throttle:integraciones')->get('/persona/{dni}', [PersonaController::class, 'buscarPorDni']);
 
 // Áreas en las que tiene casos cada DNI (IVE, Género, Masculinidades): exige la clave en el encabezado API-KEY.
-Route::middleware(['api.key', 'throttle:60,1'])->post('/personas/buscar-varios', [PersonaController::class, 'buscarVariosDni']);
+Route::middleware(['api.key', 'throttle:integraciones'])->post('/personas/buscar-varios', [PersonaController::class, 'buscarVariosDni']);
 
 // Marcas de víctima, agresor (y de IVE, si está habilitado) por DNI, para el legajo de Prodenya: exige la clave.
-Route::middleware(['api.key', 'throttle:60,1'])->post('/prodenya/marcas', ProdenyaMarcasController::class);
+Route::middleware(['api.key', 'throttle:integraciones'])->post('/prodenya/marcas', ProdenyaMarcasController::class);

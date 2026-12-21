@@ -11,10 +11,14 @@ class IntervencionesExport implements FromCollection, WithHeadings
     protected $desde;
     protected $hasta;
 
-    public function __construct($desde,$hasta)
+    /** @var list<string> Áreas que el usuario puede exportar: genero, masculinidades, ive. */
+    protected array $areas;
+
+    public function __construct($desde, $hasta, array $areas = ['genero', 'masculinidades', 'ive'])
     {
         $this->desde=$desde;
         $this->hasta=$hasta;
+        $this->areas=$areas;
     }
 
     public function collection()
@@ -120,9 +124,22 @@ class IntervencionesExport implements FromCollection, WithHeadings
         UNION DE TODAS
         */
 
-        $query = $genero
-        ->union($masculinidades)
-        ->union($ive);
+        // Solo las áreas que el usuario puede ver (las intervenciones de IVE son confidenciales).
+        $consultas = array_values(array_filter([
+            in_array('genero', $this->areas, true) ? $genero : null,
+            in_array('masculinidades', $this->areas, true) ? $masculinidades : null,
+            in_array('ive', $this->areas, true) ? $ive : null,
+        ]));
+
+        if ($consultas === []) {
+            return collect();
+        }
+
+        $query = array_shift($consultas);
+
+        foreach ($consultas as $consulta) {
+            $query->union($consulta);
+        }
 
 
         $resultados = DB::query()

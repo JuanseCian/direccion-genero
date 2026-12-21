@@ -57,7 +57,7 @@ Route::get('/genero/caso/{id}/descargar', [DireccionGeneroController::class, 'de
     ->name('genero.descargar');
 
 Route::get('/masculinidades/caso/{id}/descargar', [MasculinidadesCasoController::class, 'descargarWord'])
-    ->middleware(['auth','activo','area:direccion_genero'])
+    ->middleware(['auth','activo','area:direccion_genero,masculinidades'])
     ->name('masculinidades.descargar');
 
 
@@ -75,6 +75,11 @@ require __DIR__.'/admin.php';
 Route::middleware(['auth','activo','area:direccion_genero'])->group(function () {
 
     require __DIR__.'/genero.php';
+
+});
+//Masculinidades: con el área propia o con la de Dirección de Género
+Route::middleware(['auth','activo','area:direccion_genero,masculinidades'])->group(function () {
+
     require __DIR__.'/masculinidades.php';
 
 });

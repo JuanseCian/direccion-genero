@@ -24,8 +24,25 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        // Los sistemas vinculados (Prodenya, Entramados) salen cada uno desde una sola IP:
+        // con la clave correcta tienen un límite amplio.
+        $conClave = function (Request $request): bool {
+            $clave = (string) config('services.api.key');
+
+            return $clave !== '' && hash_equals($clave, (string) $request->header('API-KEY'));
+        };
+
+        RateLimiter::for('api', function (Request $request) use ($conClave) {
+            return $conClave($request)
+                ? Limit::perMinute(600)->by('integracion:'.$request->ip())
+                : Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Sin clave, el autocompletado tiene su propio límite, más bajo.
+        RateLimiter::for('integraciones', function (Request $request) use ($conClave) {
+            return $conClave($request)
+                ? Limit::perMinute(600)->by('integracion:'.$request->ip())
+                : Limit::perMinute(30)->by('autocompletado:'.$request->ip());
         });
 
         $this->routes(function () {

@@ -545,8 +545,15 @@ class StatsController extends Controller
     public function exportIntervenciones(Request $request)
     {
 
+        $usuario = $request->user();
+        $areas = array_values(array_filter([
+            $usuario->tieneArea('direccion_genero') ? 'genero' : null,
+            $usuario->tieneArea('direccion_genero') || $usuario->tieneArea('masculinidades') ? 'masculinidades' : null,
+            $usuario->tieneArea('ive') ? 'ive' : null,
+        ]));
+
         return Excel::download(
-            new IntervencionesExport($request->desde,$request->hasta),
+            new IntervencionesExport($request->desde, $request->hasta, $areas),
             'reporte_intervenciones.xlsx'
         );
     }

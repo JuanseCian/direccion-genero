@@ -68,7 +68,11 @@ Route::delete(
     [DireccionGeneroIntervencionController::class, 'destroy']
 )->name('genero.intervenciones.destroy');
 
-//masculinidades
+});
+
+//masculinidades: con el área propia o con la de Dirección de Género
+Route::middleware('area:direccion_genero,masculinidades')->group(function () {
+
 Route::get(
 '/masculinidades/{caso}/intervenciones/create',
 [MasculinidadesIntervencionController::class,'create']

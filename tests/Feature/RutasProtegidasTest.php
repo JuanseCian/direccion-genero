@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\AreaMiddleware;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route as Rutas;
@@ -84,6 +87,35 @@ class RutasProtegidasTest extends TestCase
         $this->actingAs($asignada)->get("/adjuntos/{$adjuntoIve}/descargar")->assertOk();
         $this->actingAs($asignada)->get("/adjuntos/{$adjuntoGenero}/descargar")->assertForbidden();
         $this->assertDatabaseHas('adjuntos_descargas', ['adjunto_id' => $adjuntoIve, 'usuario_id' => $asignada->id]);
+    }
+
+    public function test_masculinidades_routes_accept_either_area(): void
+    {
+        $this->exigirSqliteEnMemoria();
+        $this->crearEsquemaMinimo();
+
+        $pasa = function (User $usuario, string ...$areas): bool {
+            Auth::login($usuario);
+
+            try {
+                return (new AreaMiddleware)->handle(Request::create('/'), fn () => response('ok'), ...$areas)->getContent() === 'ok';
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                return false;
+            }
+        };
+
+        $soloMasculinidades = $this->usuarioConArea('masculinidades');
+
+        $this->assertTrue($pasa($soloMasculinidades, 'direccion_genero', 'masculinidades'));
+        $this->assertFalse($pasa($soloMasculinidades, 'direccion_genero'));
+        $this->assertFalse($pasa($soloMasculinidades, 'ive'));
+        $this->assertTrue($pasa($this->usuarioConArea('direccion_genero'), 'direccion_genero', 'masculinidades'));
+
+        $masculinidades = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+            ->filter(fn (Route $ruta) => str_starts_with($ruta->uri(), 'masculinidades') || $ruta->uri() === 'stats/masculinidades/export');
+
+        $this->assertNotEmpty($masculinidades);
+        $masculinidades->each(fn (Route $ruta) => $this->assertContains('area:direccion_genero,masculinidades', $ruta->gatherMiddleware(), $ruta->uri()));
     }
 
     private function usuarioConArea(?string $area): User
