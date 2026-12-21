@@ -252,7 +252,7 @@ class IveCasoController extends Controller
         $estadosCiviles = EstadoCivil::orderBy('nombre')
             ->get();
 
-        $metodos = MetodoInterrupcion::orderBy('nombre')
+        $metodos = Metodointerrupcion::orderBy('nombre')
             ->get();
 
         $encargados = Encargado::whereHas(
