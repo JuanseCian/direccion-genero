@@ -22,6 +22,14 @@ return [
         'key' => env('API_KEY'),
     ],
 
+    /*
+    | Qué se comparte con Prodenya. La marca de IVE siendo menor de edad queda apagada
+    | hasta tener el visto bueno legal (Ley 27.610).
+    */
+    'prodenya' => [
+        'compartir_ive' => (bool) env('PRODENYA_COMPARTIR_IVE', false),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),

@@ -5,14 +5,14 @@ Route::prefix('estadisticas')->name('stats.')->group(function () {
 
     Route::get('/', [StatsController::class, 'dashboard'])->name('dashboard');
 
-    Route::get('/genero', [StatsController::class, 'genero'])->name('genero');
+    Route::get('/genero', [StatsController::class, 'genero'])->middleware('area:direccion_genero')->name('genero');
     
     
-    Route::get('/masculinidades', [StatsController::class, 'masculinidades'])->name('masculinidades');
-    Route::get('/ive', [StatsController::class, 'ive'])->name('ive');
+    Route::get('/masculinidades', [StatsController::class, 'masculinidades'])->middleware('area:direccion_genero')->name('masculinidades');
+    Route::get('/ive', [StatsController::class, 'ive'])->middleware('area:ive')->name('ive');
     Route::get('/denuncias', [StatsController::class, 'denuncias'])->name('denuncias');
 
-    Route::get('/genero/imprimir', [StatsController::class, 'generoPrint'])->name('genero.print');
+    Route::get('/genero/imprimir', [StatsController::class, 'generoPrint'])->middleware('area:direccion_genero')->name('genero.print');
 
     });
     Route::get('/estadisticas', function () {
@@ -25,12 +25,15 @@ Route::prefix('estadisticas')->name('stats.')->group(function () {
 
 
     Route::get('/stats/genero/export', [StatsController::class, 'exportGenero'])
+        ->middleware('area:direccion_genero')
         ->name('stats.genero.export');
 
     Route::get('/stats/masculinidades/export', [StatsController::class, 'exportMasculinidades'])
+        ->middleware('area:direccion_genero')
         ->name('stats.masculinidades.export');
 
     Route::get('/stats/ive/export', [StatsController::class, 'exportIve'])
+        ->middleware('area:ive')
         ->name('stats.ive.export');
     
     Route::get('/stats/intervenciones/export',

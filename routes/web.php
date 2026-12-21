@@ -40,19 +40,24 @@ Route::middleware(['auth','activo','admin'])->group(function () {
     Route::view('/admin/panel', 'admin.panel')->name('admin.panel');
 
 });
+// El permiso por área de cada adjunto se controla en AdjuntoController::descargar.
 Route::get('adjuntos/{id}/descargar', [AdjuntoController::class, 'descargar'])
+    ->middleware(['auth','activo'])
     ->name('adjuntos.descargar');
 //busqueda
 Route::get('/buscar', [App\Http\Controllers\PersonaController::class, 'index'])
     ->name('buscar')
     ->middleware(['auth','activo']);
 Route::get('/ive/caso/{id}/descargar', [IveCasoController::class, 'descargarWord'])
+    ->middleware(['auth','activo','area:ive'])
     ->name('ive.descargar');
 
- Route::get('/genero/caso/{id}/descargar', [DireccionGeneroController::class, 'descargarWord'])
+Route::get('/genero/caso/{id}/descargar', [DireccionGeneroController::class, 'descargarWord'])
+    ->middleware(['auth','activo','area:direccion_genero'])
     ->name('genero.descargar');
 
 Route::get('/masculinidades/caso/{id}/descargar', [MasculinidadesCasoController::class, 'descargarWord'])
+    ->middleware(['auth','activo','area:direccion_genero'])
     ->name('masculinidades.descargar');
 
 
@@ -66,9 +71,7 @@ require __DIR__.'/home.php';
 require __DIR__.'/manuales.php';
 //rutas admin
 require __DIR__.'/admin.php';
-//rutas genero
-require __DIR__.'/genero.php';
-//rutas masculinidades
+//rutas genero y masculinidades
 Route::middleware(['auth','activo','area:direccion_genero'])->group(function () {
 
     require __DIR__.'/genero.php';
@@ -81,6 +84,10 @@ Route::middleware(['auth','activo','area:ive'])->group(function () {
     require __DIR__.'/ive.php';
 
 });
+//Todo lo que sigue exige sesión iniciada y usuario activo. Las rutas de cada área
+//suman además su permiso de área dentro de stats.php e intervenciones.php.
+Route::middleware(['auth','activo'])->group(function () {
+
 //rutas personas
 require __DIR__.'/personas.php';
 //rutas stats
@@ -122,6 +129,8 @@ require __DIR__.'/tipo-violencia.php';
 require __DIR__.'/tipointervencion.php';
 //rutas tipos de papelera
 require __DIR__.'/papelera.php';
+
+});
 
 
 //Llama API de entramados (solo con sesión iniciada: usa la clave de Género)

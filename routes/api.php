@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ProdenyaMarcasController;
 use App\Http\Controllers\PersonaController;
 
 /*
@@ -25,3 +26,6 @@ Route::middleware('throttle:30,1')->get('/persona/{dni}', [PersonaController::cl
 
 // Áreas en las que tiene casos cada DNI (IVE, Género, Masculinidades): exige la clave en el encabezado API-KEY.
 Route::middleware(['api.key', 'throttle:60,1'])->post('/personas/buscar-varios', [PersonaController::class, 'buscarVariosDni']);
+
+// Marcas de víctima, agresor (y de IVE, si está habilitado) por DNI, para el legajo de Prodenya: exige la clave.
+Route::middleware(['api.key', 'throttle:60,1'])->post('/prodenya/marcas', ProdenyaMarcasController::class);

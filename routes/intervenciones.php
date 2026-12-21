@@ -4,7 +4,7 @@ use App\Http\Controllers\frontend\intervenciones\DireccionGeneroIntervencionCont
 use App\Http\Controllers\frontend\intervenciones\MasculinidadesIntervencionController;
 
 //ive
-Route::prefix('frontend/areas/ive')->name('frontend.areas.ive.')->group(function () {
+Route::middleware('area:ive')->prefix('frontend/areas/ive')->name('frontend.areas.ive.')->group(function () {
 
     Route::get('intervenciones/create/{caso}', [IveIntervencionController::class, 'create'])
         ->name('intervenciones.create');
@@ -29,6 +29,8 @@ Route::prefix('frontend/areas/ive')->name('frontend.areas.ive.')->group(function
         ->name('intervenciones.update');
 
 });
+
+Route::middleware('area:direccion_genero')->group(function () {
 
 //Genero
 Route::get(
@@ -101,3 +103,5 @@ Route::delete(
 '/masculinidades/intervenciones/{id}',
 [MasculinidadesIntervencionController::class,'destroy']
 )->name('masculinidades.intervenciones.destroy');
+
+});

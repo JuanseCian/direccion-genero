@@ -18,9 +18,9 @@ Route::put('/admin/users/{id}',
 [AdminUserController::class,'update'])
 ->name('admin.users.update');
 
-});
-
 Route::get('/admin', function(){
     return view('admin.panel');
 })->name('admin.panel');
+
+});
 
