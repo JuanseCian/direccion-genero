@@ -7,7 +7,6 @@
 
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-    @vite('resources/css/app.css')
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
     <link rel="icon" href="{{ asset('assets/img/logo_genero.png') }}" type="image/png">
     
